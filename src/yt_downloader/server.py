@@ -90,7 +90,7 @@ class Server:
             self.rbmq_channel = channel
         except Exception as e:
             print("Error connecting to rabbitmq queue: ", repr(e))
-            exit(1)
+            self.rbmq_failed = True
 
     def run(self):
         threading.Thread(target=self.start_worker, daemon=True).start()
