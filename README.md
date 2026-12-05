@@ -1,11 +1,12 @@
 # ydl
 
-A simple command-line interface for downloading YouTube videos and audio, built on top of [yt-dlp](https://github.com/yt-dlp/yt-dlp). This tool provides an easier way to search, select, and download content from YouTube.
+A simple command-line interface for downloading videos and audio from youtube (and many other video sites), built on top of [yt-dlp](https://github.com/yt-dlp/yt-dlp). It provides an easier way to search, select, and download content from YouTube.
 
 ## Features
 
 - Search YouTube by keywords and interactively select video to download.
 - Download directly using a YouTube link (or any other video site that [yt-dlp](https://github.com/yt-dlp/yt-dlp) can download from).
+- No API Key required for any functionality.
 - Server and client mode: run ydl as a download daemon on any machine and send download requests to it.
 - Optional RabbitMQ queue for sending requests to a server that can't be reached directly.
 
@@ -63,7 +64,11 @@ ydl [OPTIONS]
 Search for a video and select which to download from a menu.
 
 ```sh
+# Displays search results (5 by default) and prompts user to select one for downloading
 ydl --search "wrong places - joshua baraka"
+
+# -n specifies the number of results to return and display. If it is 1, the top search result of the video is automatically downloaded.
+ydl --search "inauma - bien" -n 1
 ```
 
 Download from a link:
@@ -137,14 +142,6 @@ password = ""
 ```
 
 The `--addr`, `--port` and `--queue` command line options override the values in the config file.
-
-## YouTube API Key
-
-For search functionality, set your YouTube Data API v3 key in the environment variable:
-
-```sh
-export yt_api=YOUR_API_KEY
-```
 
 ## License
 

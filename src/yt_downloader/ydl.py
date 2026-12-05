@@ -38,6 +38,7 @@ def start():
             rbmq_vhost=settings.get("rabbitmq.vhost", ""),
             rbmq_username=settings.get("rabbitmq.username", ""),
             rbmq_password=settings.get("rabbitmq.password", ""),
+            verify_server_cert=settings.get("rabbitmq.verify_cert", False),
         )
         return client.send_download_request(opts)
 

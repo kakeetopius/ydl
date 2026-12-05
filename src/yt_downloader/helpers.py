@@ -7,7 +7,7 @@ from pathlib import Path
 from dynaconf import Dynaconf
 from InquirerPy import inquirer
 from InquirerPy.validator import EmptyInputValidator, PathValidator
-from yt_downloader.youtube import YTClient
+from yt_downloader.search import YTClient
 
 CONFIG_FILE = Path(user_config_dir(appname="ydl", ensure_exists=True)) / "ydl.toml"
 
@@ -184,24 +184,14 @@ def get_opts_from_arguments(
     yt_client = YTClient()
 
     if options.search:
-        api_key = os.getenv(yt_client.api_key_name)
-        if not api_key:
-            raise RuntimeError(
-                "yt_api environment variable is not set. please set before continuing"
-            )
-        results = yt_client.query_youtube(options.search, options.num_results, api_key)
+        results = yt_client.query_youtube(options.search, options.num_results)
         urls.append(yt_client.show_ytresults_and_get_url(results))
     elif options.url:
         urls.append(options.url)
     elif options.url_file:
         urls.extend(get_urls_from_file(options.url_file))
     elif options.kwfile:
-        api_key = os.getenv(yt_client.api_key_name)
-        if not api_key:
-            raise RuntimeError(
-                "yt_api environment variable is not set. please set before continuing"
-            )
-        urls.extend(get_urls_from_keyword_file(options.kwfile, api_key))
+        urls.extend(get_urls_from_keyword_file(options.kwfile))
     else:
         if not options.server_mode:
             print("Please provide a url or keywords to query youtube with.")
@@ -246,7 +236,7 @@ def get_urls_from_file(file_path: str) -> list[str]:
     return urls
 
 
-def get_urls_from_keyword_file(file_path: str, api_key: str) -> list[str]:
+def get_urls_from_keyword_file(file_path: str) -> list[str]:
     keywords = list()
     urls = list()
     yt_client = YTClient()
@@ -260,12 +250,13 @@ def get_urls_from_keyword_file(file_path: str, api_key: str) -> list[str]:
             keywords.append(stripped)
 
     print(f"Found keywords for {len(keywords)} videos")
+    print("Retrieving information....................")
     for keyword in keywords:
         keyword = " ".join(keyword.split())
-        results = yt_client.query_youtube(keyword, 1, api_key)["items"]
+        results = yt_client.query_youtube(keyword, 1)["entries"]
         if len(results) == 0:
             continue
-        url = yt_client.get_full_url_from_video_id(results[0]["id"]["videoId"])
+        url = results[0]["url"]
         urls.append(url)
 
     return urls

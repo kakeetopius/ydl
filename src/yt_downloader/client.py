@@ -17,6 +17,7 @@ class Client:
         rbmq_vhost: str = "",
         rbmq_username: str = "",
         rbmq_password: str = "",
+        verify_server_cert: bool = False,
     ):
         if not server_address:
             server_address = "localhost"
@@ -34,6 +35,7 @@ class Client:
         self.rbmq_username = rbmq_username
         self.rbmq_password = rbmq_password
         self.rbmq_queue_name = "ydl_download_queue"
+        self.verify_server_cert = verify_server_cert
 
     def get_rabbitmq_connection(self) -> pika.BlockingConnection:
         return pika.BlockingConnection(
@@ -76,6 +78,7 @@ class Client:
         resp = requests.post(
             self.full_url(self.download_ep),
             json=opts.model_dump(),
+            verify=self.verify_server_cert,
         )
         print(resp.json())
 
